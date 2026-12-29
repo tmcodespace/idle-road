@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Idle Road | Lista de espera antecipada</title>
-<meta name="description" content="Entre na lista de espera do Idle Road e receba o aviso no WhatsApp." />
+<meta name="description" content="Entre na lista de espera do Idle Road e jogue a versão de teste." />
 <meta name="theme-color" content="#160a2c" />
 <meta property="og:type" content="website" /><meta property="og:locale" content="pt_BR" />
 <meta property="og:title" content="Idle Road: entre na lista de espera" /><meta property="og:description" content="Você começa com um chassi. O resto é sucata, estrada e teimosia." />
@@ -52,6 +52,7 @@ legend,.fim h1{padding:0;margin:0;font:400 clamp(42px,4.6vw,64px)/.95 "Jersey 10
 .ir:hover{background:#ffc566}.ir:active{transform:translateY(2px)}.ir:disabled{opacity:.6;cursor:wait}
 .voltar{min-height:48px;padding:0 6px;border:0;background:none;color:var(--suave);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .outra{font-size:18px}
+a.ir,a.outra{display:inline-flex;align-items:center;text-decoration:none}
 .tecla{color:var(--suave);font-size:15px}
 .erro{min-height:26px;margin:12px 0 0;color:#ffb4a3;font-weight:600}
 .aceite{margin:4px 0 0;font-size:15px;color:var(--suave)}
@@ -101,9 +102,9 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;pa
   <div class="lado">
     <form novalidate>
       <div class="barra" role="progressbar" aria-label="Andamento" aria-valuemin="0" aria-valuemax="4"><i></i></div>
-      <p class="convite"><b>Idle Road</b>Entre na lista de espera antecipada e receba o aviso no seu WhatsApp.</p>
+      <p class="convite"><b>Idle Road</b>Entre na lista de espera antecipada e jogue a versão de teste agora.</p>
       <fieldset data-p="nome"><legend>Como a gente te chama?</legend><input class="campo" name="nome" aria-label="Seu nome" placeholder="Seu nome" autocomplete="name" maxlength="80" enterkeyhint="next" /></fieldset>
-      <fieldset data-p="whatsapp" hidden><legend>Qual é o seu WhatsApp?</legend><p class="dica">Com DDD. É por ele que o link chega.</p><input class="campo" name="whatsapp" type="tel" inputmode="tel" aria-label="WhatsApp com DDD" placeholder="(11) 91234-5678" autocomplete="tel-national" maxlength="22" enterkeyhint="next" /></fieldset>
+      <fieldset data-p="whatsapp" hidden><legend>Qual é o seu WhatsApp?</legend><p class="dica">Com DDD. Só para novidades do jogo.</p><input class="campo" name="whatsapp" type="tel" inputmode="tel" aria-label="WhatsApp com DDD" placeholder="(11) 91234-5678" autocomplete="tel-national" maxlength="22" enterkeyhint="next" /></fieldset>
       <fieldset data-p="idade" hidden><legend>Qual é a sua idade?</legend><div class="idades"></div></fieldset>
       <fieldset data-p="cidade" hidden><legend></legend><p class="dica"></p><input class="campo" name="cidade" list="cidades" aria-label="Sua cidade" placeholder="Digite a sua cidade" autocomplete="off" maxlength="80" enterkeyhint="send" /><datalist id="cidades"></datalist></fieldset>
       <p class="erro" role="alert"></p>
@@ -111,7 +112,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;pa
       <div class="acoes"><button class="ir" type="submit">Continuar</button><button class="outra" type="button" hidden>Estou em outra cidade</button><button class="voltar" type="button" hidden>Voltar</button><span class="tecla">ou aperte Enter</span></div>
       <input class="isca" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" />
     </form>
-    <section class="fim" hidden tabindex="-1"><h1></h1><p></p><div class="acoes"><a class="ir" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener">Chamar um amigo</a></div></section>
+    <section class="fim" hidden tabindex="-1"><h1></h1><p></p><div class="acoes"><a class="ir" href="../">Jogar agora</a><a class="outra" target="_blank" rel="noopener">Chamar um amigo</a></div></section>
     <footer><a href="privacidade.html">Privacidade</a><span>Desenvolvido por <a class="marca" href="https://agenticbrands.com.br" target="_blank" rel="noopener noreferrer" aria-label="Agentic Brands"></a></span></footer>
   </div>
 </main>
@@ -154,7 +155,7 @@ const palpitePronto=(async()=>{
 
 /* Perguntas */
 const IDADES=['13 a 17','18 a 24','25 a 34','35 a 44','45 ou mais','Menos de 13'];
-const form=$('form'),passos=$$('fieldset'),erro=$('.erro'),ir=$('.ir'),outra=$('.outra'),voltar=$('.voltar'),R={};
+const form=$('form'),passos=$$('fieldset'),erro=$('.erro'),ir=$('.ir'),outra=$('button.outra'),voltar=$('.voltar'),R={};
 let p=0,confirmando=false,enviando=false;
 $('.idades').append(...IDADES.map(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.ariaPressed='false';b.onclick=()=>{$$('.idades button').forEach(x=>x.ariaPressed=String(x===b));R.idade=t;erro.textContent='';avancar()};return b}));
 function pintarCidade(){
@@ -197,8 +198,8 @@ async function enviar(){
   enviando=false;ir.disabled=false;
   if(r!=='ok'){pintarCidade();return falhar(r==='limite'?'Muita gente entrando agora. Tente de novo daqui a pouco.':r==='invalido'?'Algum dado não passou. Volte e confira as respostas.':'A conexão falhou. Suas respostas continuam aqui, tente de novo.')}
   form.hidden=true;const f=$('.fim');f.hidden=false;
-  $('h1',f).textContent=`Você está na lista, ${R.nome.split(' ')[0]}!`;$('p',f).textContent='O link vai chegar no seu WhatsApp. Até lá, vai juntando sucata.';
-  $('a',f).href='https://wa.me/?text='+encodeURIComponent('Entrei na lista de espera do Idle Road. Olha esse carro: https://tmcodespace.github.io/idle-road/lista/?utm_source=indicacao');
+  $('h1',f).textContent=`Você está na lista, ${R.nome.split(' ')[0]}!`;$('p',f).textContent='O jogo já está liberado para você. É uma versão de teste, no navegador, sem instalar nada.';
+  $('a.outra',f).href='https://wa.me/?text='+encodeURIComponent('Entrei na lista de espera do Idle Road. Olha esse carro: https://tmcodespace.github.io/idle-road/lista/?utm_source=indicacao');
   f.focus({preventScroll:true});
 }
 form.addEventListener('input',()=>{erro.textContent=''});
