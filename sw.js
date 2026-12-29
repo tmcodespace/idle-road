@@ -1,5 +1,5 @@
-const GAVETA = 'idle-road-f93e71dcd78b';
-const ARQUIVOS = ["./","assets/index-CnMfZoDY.js","assets/browserAll-BFQGCHY5.js","assets/init-DRMPJ4qn.js","assets/webworkerAll-CiF8S98E.js","assets/compositor.worker-DOJZ4DNB.js","assets/index-_cdFkz0z.css","assets/jersey-10-latin-400-normal-DsSZal0O.woff2","assets/jersey-10-latin-ext-400-normal-DkBHRmS3.woff2","icone-192.png","icone-512.png","icone-recorte-512.png","manifest.webmanifest","privacidade.html"];
+const GAVETA = 'idle-road-c50affc9d436';
+const ARQUIVOS = ["./","assets/index-ZUC2D1go.js","assets/base-CZtcqdMB.js","assets/compositor.worker-YGkLK4AS.js","assets/index-B6XuhLAy.css","assets/jersey-10-latin-400-normal-DsSZal0O.woff2","assets/jersey-10-latin-ext-400-normal-DkBHRmS3.woff2","icone-192.png","icone-512.png","icone-recorte-512.png","manifest.webmanifest","privacidade.html"];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(GAVETA).then((c) => c.addAll(ARQUIVOS.map((a) => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('idle-road-') && k !== GAVETA).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
