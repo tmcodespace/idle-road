@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+<title>Idle Road | Lista de espera antecipada</title>
+<meta name="description" content="Entre na lista de espera do Idle Road e receba o aviso no WhatsApp." />
+<meta name="theme-color" content="#160a2c" />
+<meta property="og:type" content="website" /><meta property="og:locale" content="pt_BR" />
+<meta property="og:title" content="Idle Road: entre na lista de espera" /><meta property="og:description" content="Você começa com um chassi. O resto é sucata, estrada e teimosia." />
+<meta property="og:image" content="https://tmcodespace.github.io/idle-road/lista/capa.jpg" /><meta property="og:url" content="https://tmcodespace.github.io/idle-road/lista/" />
+<link rel="icon" href="../icone-192.png" />
+<link rel="preload" href="jersey-10.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+@font-face{font-family:"Jersey 10";src:url(jersey-10.woff2) format("woff2");font-display:swap}
+:root{--noite:#160a2c;--claro:#fff1dc;--suave:#cdbbe0;--ouro:#ffb23a;--ciano:#4fe0e8;--linha:#5b4380}
+*{box-sizing:border-box}
+html{background:var(--noite)}
+body{margin:0;color:var(--claro);font:18px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ciano);outline-offset:3px}
+[hidden]{display:none!important}
+.fundo{position:fixed;inset:-80px;background:url(fundo.jpg) center/cover;filter:blur(40px);opacity:.42;z-index:-1}
+.palco{display:grid;grid-template-columns:auto minmax(0,1fr);height:100vh;height:100svh}
+.filme{position:relative;height:100%;aspect-ratio:9/16;max-width:46vw;background:#0d0620;overflow:hidden}
+.filme video,.filme img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.filme img{opacity:0;transition:opacity .9s}
+.filme img.vez{opacity:1}
+.som{position:absolute;left:20px;bottom:20px;display:flex;align-items:center;gap:9px;min-height:46px;padding:0 16px;border:0;background:#160a2ce0;cursor:pointer;font-size:16px;font-weight:600}
+.som svg{width:20px;height:20px;flex:none}
+.som[aria-pressed=true]{background:var(--ouro);color:#241025}
+.lado{display:flex;flex-direction:column;min-width:0;overflow-y:auto;padding:36px clamp(28px,6vw,110px) 22px}
+form,.fim{width:100%;max-width:600px;margin:auto}
+.barra{height:6px;background:#ffffff1f;margin-bottom:34px}
+.barra i{display:block;height:100%;width:0;background:var(--ouro);transition:width .4s cubic-bezier(.2,.9,.25,1)}
+.convite{margin:0 0 30px;color:var(--suave);max-width:46ch}
+.convite b{display:block;color:var(--ouro);font:400 34px/1 "Jersey 10",sans-serif;margin-bottom:8px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+fieldset.entra{animation:entra .38s cubic-bezier(.2,.9,.25,1)}
+@keyframes entra{from{opacity:0;transform:translateY(22px)}}
+legend,.fim h1{padding:0;margin:0;font:400 clamp(42px,4.6vw,64px)/.95 "Jersey 10",sans-serif;text-wrap:balance}
+.dica{margin:10px 0 0;color:var(--suave)}
+.campo{display:block;width:100%;margin-top:26px;padding:8px 0 10px;border:0;border-bottom:3px solid var(--linha);border-radius:0;background:none;font-size:clamp(24px,2.3vw,32px);outline:0;caret-color:var(--ouro)}
+.campo::placeholder{color:#a48fbd}
+.campo:focus{border-color:var(--ouro)}
+.idades{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
+.idades button,.outra{min-height:56px;padding:0 18px;border:2px solid var(--linha);background:#160a2c99;text-align:left;font-size:20px;cursor:pointer}
+.idades button:hover,.outra:hover{border-color:var(--ouro)}
+.idades button[aria-pressed=true]{background:var(--ouro);border-color:var(--ouro);color:#241025;font-weight:600}
+.acoes{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:28px}
+.ir{min-height:56px;padding:0 28px;border:0;background:var(--ouro);color:#241025;font:400 30px/1 "Jersey 10",sans-serif;cursor:pointer}
+.ir:hover{background:#ffc566}.ir:active{transform:translateY(2px)}.ir:disabled{opacity:.6;cursor:wait}
+.voltar{min-height:48px;padding:0 6px;border:0;background:none;color:var(--suave);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.outra{font-size:18px}
+.tecla{color:var(--suave);font-size:15px}
+.erro{min-height:26px;margin:12px 0 0;color:#ffb4a3;font-weight:600}
+.aceite{margin:4px 0 0;font-size:15px;color:var(--suave)}
+.isca{position:absolute;left:-9999px}
+.fim p{color:var(--suave);max-width:44ch;font-size:20px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding-top:24px;font-size:14px;color:var(--suave)}
+.marca{color:#e7b14d;font-weight:600;text-decoration:none;white-space:nowrap}.marca:hover{color:#f3c464}
+.marca span{display:inline-block;animation:6s infinite onda;animation-delay:calc(var(--i)*70ms)}
+@keyframes onda{0%,1.24%{transform:translateY(0)}1.25%,2.49%{transform:translateY(-2px)}2.5%,3.74%{transform:translateY(-4px)}3.75%,4.99%{transform:translateY(-2px)}5%,to{transform:translateY(0)}}
+@media(max-height:700px) and (min-width:801px){.convite{margin-bottom:18px}.barra{margin-bottom:22px}}
+@media(max-width:800px),(max-width:1100px) and (orientation:portrait){
+  body{font-size:16px}
+  /* O filme cabe inteiro na largura, preso no alto; o formulário sobe por cima do pé dele. */
+  .palco{display:flex;flex-direction:column;height:auto;min-height:100vh;min-height:100svh}
+  .filme{position:fixed;top:0;left:0;right:0;width:min(100%,max(62svh,480px));max-width:none;height:auto;margin:auto;overflow:visible}
+  .filme::after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(#160a2c00,var(--noite))}
+  .som{left:auto;right:12px;bottom:auto;top:calc(12px + env(safe-area-inset-top));z-index:2;font-size:14px;min-height:44px;padding:0 12px}
+  .lado{position:relative;flex:1;justify-content:flex-end;overflow:visible;padding:52svh 20px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
+  form,.fim,footer{pointer-events:auto;max-width:560px;margin:0 auto;width:100%}
+  form,.fim{position:relative;z-index:0}
+  form::before,.fim::before{content:"";position:absolute;z-index:-1;left:-50vw;right:-50vw;bottom:-120px;top:-64px;background:linear-gradient(#160a2c00,#160a2cdb 84px,#160a2cf2 190px,var(--noite) 300px)}
+  .palco{overflow:clip}footer{position:relative;z-index:1}
+  .barra{margin-bottom:16px}
+  .convite{margin-bottom:14px;font-size:15px}.convite b{font-size:26px;margin-bottom:2px}
+  legend,.fim h1{font-size:38px}
+  .dica{margin-top:6px;font-size:15px}
+  .campo{margin-top:12px;font-size:23px}
+  .idades{gap:8px;margin-top:14px}.idades button{min-height:48px;font-size:18px;padding:0 14px}
+  .acoes{margin-top:14px}.ir{min-height:52px;font-size:28px}
+  .tecla{display:none}
+  .erro{margin-top:6px;min-height:22px}
+  .aceite{font-size:14px}
+  .fim p{font-size:17px}
+  footer{padding-top:12px;font-size:13px}
+}
+@media(max-width:800px) and (max-height:700px){.lado{padding-top:40svh}.idades button{min-height:44px}}
+/* Teclado aberto no celular: a pergunta fica logo acima dele. */
+@media(max-width:800px) and (max-height:520px){.lado{padding-top:24px}form::before{top:-24px}.convite{display:none}}
+@media(prefers-reduced-motion:reduce){*,::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="fundo" aria-hidden="true"></div>
+<main class="palco">
+  <div class="filme"><video muted autoplay loop playsinline preload="auto" poster="foto1.jpg" aria-label="Cenas do jogo Idle Road"></video>
+    <button class="som" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="mudo" d="m17 9 5 6m0-6-5 6"/><path class="ligado" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12" hidden/></svg><span>Ativar som</span></button></div>
+  <div class="lado">
+    <form novalidate>
+      <div class="barra" role="progressbar" aria-label="Andamento" aria-valuemin="0" aria-valuemax="4"><i></i></div>
+      <p class="convite"><b>Idle Road</b>Entre na lista de espera antecipada e receba o aviso no seu WhatsApp.</p>
+      <fieldset data-p="nome"><legend>Como a gente te chama?</legend><input class="campo" name="nome" aria-label="Seu nome" placeholder="Seu nome" autocomplete="name" maxlength="80" enterkeyhint="next" /></fieldset>
+      <fieldset data-p="whatsapp" hidden><legend>Qual é o seu WhatsApp?</legend><p class="dica">Com DDD. É por ele que o link chega.</p><input class="campo" name="whatsapp" type="tel" inputmode="tel" aria-label="WhatsApp com DDD" placeholder="(11) 91234-5678" autocomplete="tel-national" maxlength="22" enterkeyhint="next" /></fieldset>
+      <fieldset data-p="idade" hidden><legend>Qual é a sua idade?</legend><div class="idades"></div></fieldset>
+      <fieldset data-p="cidade" hidden><legend></legend><p class="dica"></p><input class="campo" name="cidade" list="cidades" aria-label="Sua cidade" placeholder="Digite a sua cidade" autocomplete="off" maxlength="80" enterkeyhint="send" /><datalist id="cidades"></datalist></fieldset>
+      <p class="erro" role="alert"></p>
+      <p class="aceite" hidden>Ao entrar, você aceita receber mensagens sobre o jogo no WhatsApp. <a href="privacidade.html" target="_blank" rel="noopener">Como usamos seus dados</a></p>
+      <div class="acoes"><button class="ir" type="submit">Continuar</button><button class="outra" type="button" hidden>Estou em outra cidade</button><button class="voltar" type="button" hidden>Voltar</button><span class="tecla">ou aperte Enter</span></div>
+      <input class="isca" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    </form>
+    <section class="fim" hidden tabindex="-1"><h1></h1><p></p><div class="acoes"><a class="ir" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener">Chamar um amigo</a></div></section>
+    <footer><a href="privacidade.html">Privacidade</a><span>Desenvolvido por <a class="marca" href="https://agenticbrands.com.br" target="_blank" rel="noopener noreferrer" aria-label="Agentic Brands"></a></span></footer>
+  </div>
+</main>
+<script>
+'use strict';
+const BANCO='https://vpgfhkfgsuprhykfnrwo.supabase.co/rest/v1/rpc/idle_road_lead',CHAVE='sb_publishable_zxzQdz4PstsPiMGP5DCI4w_G3HCEgXe';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const celular=matchMedia('(max-width:800px),(max-width:1100px) and (orientation:portrait)').matches,calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('.marca').append(...[...'Agentic Brands'].map((l,i)=>{const s=document.createElement('span');s.ariaHidden='true';s.style.setProperty('--i',i);s.textContent=l===' '?'\u00a0':l;return s}));
+
+/* Filme: se não tocar (economia de dados, bloqueio, erro), entram as fotos. */
+const filme=$('.filme'),video=$('video'),som=$('.som');
+let fotos=false;
+function usarFotos(){
+  if(fotos)return;fotos=true;video.remove();som.hidden=true;
+  const l=[1,3,4,2].map(n=>{const i=new Image();i.src=`foto${n}.jpg`;i.alt='';filme.prepend(i);return i});
+  let v=0;l[0].classList.add('vez');l[0].alt='Carro do Idle Road na estrada';
+  if(!calmo)setInterval(()=>{l[v].classList.remove('vez');v=(v+1)%l.length;l[v].classList.add('vez')},4200);
+}
+if(calmo||navigator.connection?.saveData)usarFotos();
+else{
+  video.muted=true;video.addEventListener('error',usarFotos);
+  video.src=celular?'teaser-celular.mp4':'teaser.mp4';
+  video.play().catch(e=>{if(e.name==='NotAllowedError')usarFotos()});
+}
+som.onclick=()=>{video.muted=!video.muted;const s=!video.muted;som.ariaPressed=String(s);$('span',som).textContent=s?'Desligar som':'Ativar som';$('.mudo').toggleAttribute('hidden',s);$('.ligado').toggleAttribute('hidden',!s);if(s)video.play().catch(()=>{})};
+
+/* Cidade: palpite pelo IP, acertado com a lista do IBGE. */
+const limpo=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+const ESTADOS={acre:'AC',alagoas:'AL',amapa:'AP',amazonas:'AM',bahia:'BA',ceara:'CE','distrito federal':'DF','federal district':'DF','espirito santo':'ES',goias:'GO',maranhao:'MA','mato grosso':'MT','mato grosso do sul':'MS','minas gerais':'MG',para:'PA',paraiba:'PB',parana:'PR',pernambuco:'PE',piaui:'PI','rio de janeiro':'RJ','rio grande do norte':'RN','rio grande do sul':'RS',rondonia:'RO',roraima:'RR','santa catarina':'SC','sao paulo':'SP',sergipe:'SE',tocantins:'TO'};
+let cidades=[],palpite='',ufDoIp='';
+const pegar=(u,ms)=>fetch(u,{signal:AbortSignal.timeout(ms),referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():Promise.reject());
+const listaPronta=pegar('cidades.json',15000).then(d=>{for(const uf in d)for(const n of d[uf])cidades.push({n,uf,b:limpo(n)})}).catch(()=>{});
+function achar(texto,uf){const [c,e]=texto.split(/\s*[,/-]\s*(?=[a-z]{2}\s*$)/i),b=limpo(c),l=cidades.filter(x=>x.b===b),alvo=(e||uf||'').trim().toUpperCase();return l.find(x=>x.uf===alvo)||(l.length===1&&!e?l[0]:null)}
+const palpitePronto=(async()=>{
+  let d;try{d=await pegar('https://get.geojs.io/v1/ip/geo.json',4000);if(!d.city)throw 0}catch{try{d=await pegar('https://ipwho.is/?fields=city,region,country_code',4000)}catch{return}}
+  if(!d?.city||d.country_code!=='BR')return;
+  await listaPronta;ufDoIp=ESTADOS[limpo(d.region||'')]||'';const c=achar(d.city,ufDoIp);if(c&&(!ufDoIp||c.uf===ufDoIp))palpite=`${c.n}, ${c.uf}`;
+})();
+
+/* Perguntas */
+const IDADES=['13 a 17','18 a 24','25 a 34','35 a 44','45 ou mais','Menos de 13'];
+const form=$('form'),passos=$$('fieldset'),erro=$('.erro'),ir=$('.ir'),outra=$('.outra'),voltar=$('.voltar'),R={};
+let p=0,confirmando=false,enviando=false;
+$('.idades').append(...IDADES.map(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.ariaPressed='false';b.onclick=()=>{$$('.idades button').forEach(x=>x.ariaPressed=String(x===b));R.idade=t;erro.textContent='';avancar()};return b}));
+function pintarCidade(){
+  const f=passos[3],nome=(R.nome||'').split(' ')[0];
+  $('legend',f).textContent=confirmando?`Você está em ${palpite}?`:'De qual cidade você é?';
+  $('.dica',f).textContent=confirmando?'Palpite pela sua conexão. Pode corrigir.':'';
+  $('.campo',f).hidden=confirmando;outra.hidden=!confirmando;$('.tecla').hidden=confirmando;
+  ir.textContent=confirmando?'Sim, entrar na lista':'Entrar na lista';
+}
+function mostrar(n,foco=true){
+  p=n;erro.textContent='';
+  passos.forEach((f,i)=>{f.hidden=i!==n;f.classList.toggle('entra',i===n&&foco)});
+  $('.convite').hidden=n>0;voltar.hidden=n===0;$('.aceite').hidden=n!==3;outra.hidden=true;ir.textContent='Continuar';ir.hidden=n===2&&!R.idade;$('.tecla').hidden=n===2;
+  $('.barra i').style.width=`${n*25+6}%`;$('.barra').ariaValueNow=String(n);
+  if(n===3)pintarCidade();
+  if(foco)focar();
+}
+const focar=()=>{const c=$('.campo:not([hidden])',passos[p]);(p===3&&confirmando?ir:c??$('.idades button[aria-pressed=true]')??$('.idades button'))?.focus({preventScroll:!celular})};
+const digitos=t=>t.replace(/\D/g,'');
+function telefone(t){const mais=t.trim().startsWith('+');let d=digitos(t);if(mais&&!d.startsWith('55'))return d.length>=10&&d.length<=15?d:'';if(d.startsWith('55')&&d.length>=12)d=d.slice(2);d=d.replace(/^0/,'');return /^[1-9]{2}(9\d{8}|[2-9]\d{7})$/.test(d)?'55'+d:''}
+form.whatsapp.oninput=e=>{const c=e.target;if(c.value.trim().startsWith('+')||c.selectionStart<c.value.length)return;let d=digitos(c.value);if(d.length>11)return;c.value=d.length<3?d:d.length<=6?`(${d.slice(0,2)}) ${d.slice(2)}`:`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`};
+form.whatsapp.onkeydown=e=>{const c=e.target;if(e.key==='Backspace'&&/\D$/.test(c.value)&&c.selectionStart===c.value.length)c.value=c.value.replace(/\D+$/,'')};
+form.cidade.oninput=e=>{const b=limpo(e.target.value.split(',')[0]);const l=b.length<2?[]:cidades.filter(x=>x.b.startsWith(b)).sort((a,c)=>(c.uf===ufDoIp)-(a.uf===ufDoIp)||a.b.length-c.b.length).slice(0,8);$('#cidades').replaceChildren(...l.map(x=>new Option('',`${x.n}, ${x.uf}`)))};
+function falhar(t){erro.textContent=t;focar()}
+async function avancar(){
+  if(enviando)return;
+  if(p===0){R.nome=form.nome.value.trim().replace(/\s+/g,' ');return R.nome.length<2?falhar('Escreva o seu nome para continuar.'):mostrar(1)}
+  if(p===1){R.whatsapp=telefone(form.whatsapp.value);return R.whatsapp?mostrar(2):falhar('Confira o número: DDD e os 9 dígitos do celular.')}
+  if(p===2){if(!R.idade)return falhar('Escolha uma faixa.');if(R.idade==='Menos de 13'){ir.hidden=true;return void(erro.textContent='A lista é a partir de 13 anos. Peça para um responsável entrar por você.')}
+    ir.disabled=true;await Promise.race([palpitePronto,new Promise(r=>setTimeout(r,1500))]);ir.disabled=false;
+    if(p!==2)return;if(palpite&&!form.cidade.value)confirmando=true;return mostrar(3)}
+  let c=palpite;if(!confirmando){c=form.cidade.value.trim();if(c.length<2)return falhar('Escreva a sua cidade.');const a=achar(c,ufDoIp);if(a)c=`${a.n}, ${a.uf}`}
+  R.cidade=c;enviar();
+}
+function origem(){const u=new URLSearchParams(location.search).get('utm_source');if(u)return u;try{return document.referrer&&new URL(document.referrer).host!==location.host?new URL(document.referrer).host:'direto'}catch{return 'direto'}}
+const deOnde=origem();
+async function enviar(){
+  enviando=true;ir.disabled=true;ir.textContent='Enviando…';let r='';
+  try{const q=await fetch(BANCO,{method:'POST',headers:{apikey:CHAVE,'Content-Type':'application/json'},body:JSON.stringify({p_nome:R.nome,p_whatsapp:R.whatsapp,p_idade:R.idade,p_cidade:R.cidade,p_origem:deOnde,p_site:form.site.value})});if(q.ok)r=await q.json()}catch{}
+  enviando=false;ir.disabled=false;
+  if(r!=='ok'){pintarCidade();return falhar(r==='limite'?'Muita gente entrando agora. Tente de novo daqui a pouco.':r==='invalido'?'Algum dado não passou. Volte e confira as respostas.':'A conexão falhou. Suas respostas continuam aqui, tente de novo.')}
+  form.hidden=true;const f=$('.fim');f.hidden=false;
+  $('h1',f).textContent=`Você está na lista, ${R.nome.split(' ')[0]}!`;$('p',f).textContent='O link vai chegar no seu WhatsApp. Até lá, vai juntando sucata.';
+  $('a',f).href='https://wa.me/?text='+encodeURIComponent('Entrei na lista de espera do Idle Road. Olha esse carro: https://tmcodespace.github.io/idle-road/lista/?utm_source=indicacao');
+  f.focus({preventScroll:true});
+}
+form.addEventListener('input',()=>{erro.textContent=''});
+form.onsubmit=e=>{e.preventDefault();avancar()};
+outra.onclick=()=>{confirmando=false;pintarCidade();focar()};
+voltar.onclick=()=>{if(!enviando)mostrar(p-1)};
+mostrar(0,false);if(!celular)focar();
+</script>
+</body></html>

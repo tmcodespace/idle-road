@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex,nofollow" /><meta name="referrer" content="no-referrer" /><title>Leads | Idle Road</title><link rel="icon" href="../../icone-192.png" />
+<style>
+@font-face{font-family:"Jersey 10";src:url(../../lista/jersey-10.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:#160a2c;color:#fff1dc;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:36px 20px 60px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 24px;margin-bottom:26px}
+h1{margin:0;font:400 52px/1 "Jersey 10",sans-serif}h1 span{color:#ffb23a}
+a{color:#ffb23a}:focus-visible{outline:3px solid #4fe0e8;outline-offset:2px}
+input{width:100%;min-height:50px;padding:0 14px;border:2px solid #5b4380;border-radius:0;background:#0f0620;color:inherit;font:inherit;font-size:17px}
+button{min-height:50px;padding:0 20px;border:0;background:#ffb23a;color:#241025;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.6}
+button.leve{background:none;border:2px solid #5b4380;color:inherit;font-weight:500}
+form{display:grid;gap:14px;max-width:420px}label{display:grid;gap:7px;font-weight:600}
+.aviso{margin:0;min-height:24px;color:#ffb4a3}
+.topo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px}.topo .busca{flex:1 1 240px;width:auto}
+.total{font:400 34px/1 "Jersey 10",sans-serif;color:#ffb23a;margin-right:8px}
+.caixa{overflow:auto;max-height:68vh;background:#1f1138}
+table{width:100%;min-width:860px;border-collapse:collapse}th,td{padding:13px 14px;text-align:left}th{position:sticky;top:0;background:#2d1a4d;font-size:14px;color:#dccbf0}
+tbody tr+tr{border-top:1px solid #38235a}td:first-child,td:nth-child(3),td:nth-child(4){white-space:nowrap;font-variant-numeric:tabular-nums}
+.vazio{margin:0;padding:34px 16px;text-align:center;color:#cdbbe0}
+details{margin-top:26px}summary{cursor:pointer;color:#cdbbe0;padding:8px 0}details form{margin-top:12px}
+</style></head>
+<body><main>
+<header><h1>Leads do <span>Idle Road</span></h1><a href="../../lista/">Ver a página da lista</a></header>
+<form id="entrar"><label>Senha do painel<input type="password" name="senha" autocomplete="current-password" required /></label><button>Acessar leads</button><p class="aviso" role="status"></p></form>
+<section hidden><div class="topo"><span class="total"></span><input class="busca" type="search" placeholder="Buscar por nome, número ou cidade" aria-label="Buscar" /><button class="leve" id="atualizar" type="button">Atualizar</button><button id="baixar" type="button">Baixar planilha CSV</button></div>
+<div class="caixa"><table><thead><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>Idade</th><th>Cidade</th><th>Origem</th></tr></thead><tbody></tbody></table><p class="vazio" hidden></p></div>
+<p class="aviso" role="status" id="recado"></p>
+<details><summary>Trocar senha</summary><form id="trocar"><label>Senha nova (12 caracteres ou mais)<input type="password" name="nova" autocomplete="new-password" minlength="12" required /></label><label>Repita a senha nova<input type="password" name="de_novo" autocomplete="new-password" minlength="12" required /></label><button>Trocar senha</button><p class="aviso" role="status"></p></form></details></section>
+</main>
+<script>
+'use strict';
+const BANCO='https://vpgfhkfgsuprhykfnrwo.supabase.co/rest/v1/rpc/idle_road_leads_painel',CHAVE='sb_publishable_zxzQdz4PstsPiMGP5DCI4w_G3HCEgXe';
+const $=s=>document.querySelector(s);let senha='',leads=[];
+const MOTIVO={senha:'Senha incorreta.',limite:'Muitas tentativas. Espere 15 minutos.',curta:'A senha nova precisa ter 12 caracteres ou mais.'};
+async function pedir(s,nova){try{const r=await fetch(BANCO,{method:'POST',headers:{apikey:CHAVE,'Content-Type':'application/json'},body:JSON.stringify(nova?{p_senha:s,p_nova:nova}:{p_senha:s})});if(!r.ok)throw 0;const d=await r.json();return d.ok?d:{erro:MOTIVO[d.motivo]||'Não foi possível acessar o painel.'}}catch{return{erro:'A conexão falhou. Tente de novo.'}}}
+const data=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+const zap=w=>{const m=/^55(\d{2})(\d{4,5})(\d{4})$/.exec(w);return m?`(${m[1]}) ${m[2]}-${m[3]}`:'+'+w};
+const semAcento=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function desenhar(){
+  const b=semAcento($('.busca').value.trim()),n=b.replace(/\D/g,''),l=leads.filter(x=>!b||semAcento(`${x.nome} ${x.cidade} ${x.origem} ${x.idade}`).includes(b)||(n.length>2&&x.whatsapp.includes(n)));
+  $('.total').textContent=`${leads.length} ${leads.length===1?'cadastro':'cadastros'}`;
+  $('tbody').replaceChildren(...l.map(x=>{const tr=document.createElement('tr');for(const v of [data(x.criado_em),x.nome,null,x.idade,x.cidade,x.origem]){const td=document.createElement('td');if(v===null){const a=document.createElement('a');a.href=`https://wa.me/${x.whatsapp}`;a.target='_blank';a.rel='noopener noreferrer';a.textContent=zap(x.whatsapp);td.append(a)}else td.textContent=v;tr.append(td)}return tr}));
+  $('.vazio').hidden=!!l.length;$('.vazio').textContent=leads.length?'Nenhum cadastro com essa busca.':'Ninguém entrou na lista ainda.';$('#baixar').disabled=!leads.length;
+}
+async function comBotao(f,g){const b=f.querySelector('button');b.disabled=true;await g(f.querySelector('.aviso'));b.disabled=false}
+$('#entrar').onsubmit=e=>{e.preventDefault();const f=e.target;comBotao(f,async a=>{a.textContent='';const r=await pedir(f.senha.value);if(r.erro)return void(a.textContent=r.erro);senha=f.senha.value;f.reset();leads=r.leads;f.hidden=true;$('section').hidden=false;desenhar()})};
+$('#trocar').onsubmit=e=>{e.preventDefault();const f=e.target;comBotao(f,async a=>{if(f.nova.value!==f.de_novo.value)return void(a.textContent='As duas senhas novas estão diferentes.');const r=await pedir(senha,f.nova.value);if(r.erro)return void(a.textContent=r.erro);senha=f.nova.value;f.reset();a.textContent='Senha trocada.'})};
+$('.busca').oninput=desenhar;
+$('#atualizar').onclick=async()=>{const r=await pedir(senha);$('#recado').textContent=r.erro||'';if(!r.erro){leads=r.leads;desenhar()}};
+$('#baixar').onclick=()=>{
+  // Apóstrofo na frente impede que a planilha execute um nome escrito como fórmula.
+  const c=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return `"${v.replace(/"/g,'""')}"`};
+  const t='\ufeff'+[['Data','Nome','WhatsApp','Idade','Cidade','Origem'],...leads.map(x=>[data(x.criado_em),x.nome,zap(x.whatsapp),x.idade,x.cidade,x.origem])].map(l=>l.map(c).join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=`idle-road-leads-${new Date().toLocaleDateString('sv-SE')}.csv`;a.click();URL.revokeObjectURL(a.href)};
+</script></body></html>
