@@ -1,0 +1,11 @@
+{
+  "name": "Idle Road", "short_name": "Idle Road", "lang": "pt-BR",
+  "description": "Um carro, uma estrada sem fim e muita sucata.",
+  "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "portrait",
+  "background_color": "#0d0826", "theme_color": "#0d0826", "categories": ["games"],
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone-recorte-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
