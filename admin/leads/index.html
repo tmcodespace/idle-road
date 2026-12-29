@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex,nofollow" /><meta name="referrer" content="no-referrer" /><title>Leads | Idle Road</title><link rel="icon" href="../../icone-192.png" />
+<html lang="pt-BR"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex,nofollow" /><meta name="referrer" content="no-referrer" /><title>Painel | Idle Road</title><link rel="icon" href="../../icone-192.png" />
 <style>
 @font-face{font-family:"Jersey 10";src:url(../../lista/jersey-10.woff2) format("woff2");font-display:swap}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -20,32 +20,43 @@ table{width:100%;min-width:860px;border-collapse:collapse}th,td{padding:13px 14p
 tbody tr+tr{border-top:1px solid #38235a}td:first-child,td:nth-child(3),td:nth-child(4){white-space:nowrap;font-variant-numeric:tabular-nums}
 .vazio{margin:0;padding:34px 16px;text-align:center;color:#cdbbe0}
 details{margin-top:26px}summary{cursor:pointer;color:#cdbbe0;padding:8px 0}details form{margin-top:12px}
+.abas{display:flex;gap:6px;margin-bottom:22px;border-bottom:2px solid #38235a}.abas button{background:none;color:#cdbbe0;font-weight:600}.abas button[aria-selected=true]{background:#38235a;color:#fff1dc}
+.numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px 28px;margin:0 0 34px}.numeros div{display:flex;flex-direction:column-reverse;justify-content:flex-end}.numeros dt{color:#cdbbe0;font-size:15px}.numeros dd{margin:0;font:400 44px/1 "Jersey 10",sans-serif;color:#ffb23a}
+.quadros{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:34px 44px;margin-bottom:38px}
+h2{margin:0 0 4px;font-size:19px}.nota{margin:0 0 12px;color:#cdbbe0;font-size:14px}
+.linha{display:grid;grid-template-columns:128px 1fr 84px;gap:10px;align-items:center;padding:5px 0;font-size:15px}.linha i{display:block;height:14px;background:#ffb23a;min-width:2px}.linha b{font-weight:500;font-variant-numeric:tabular-nums;color:#e4d7ef}
+#jogadores th,#jogadores td{padding:11px 12px}#jogadores td{white-space:nowrap;font-variant-numeric:tabular-nums}
 </style></head>
 <body><main>
-<header><h1>Leads do <span>Idle Road</span></h1><a href="../../lista/">Ver a página da lista</a></header>
-<form id="entrar"><label>Senha do painel<input type="password" name="senha" autocomplete="current-password" required /></label><button>Acessar leads</button><p class="aviso" role="status"></p></form>
-<section hidden><div class="topo"><span class="total"></span><input class="busca" type="search" placeholder="Buscar por nome, número ou cidade" aria-label="Buscar" /><button class="leve" id="atualizar" type="button">Atualizar</button><button id="baixar" type="button">Baixar planilha CSV</button></div>
+<header><h1>Painel do <span>Idle Road</span></h1><a href="../../lista/">Ver a página da lista</a></header>
+<form id="entrar"><label>Senha do painel<input type="password" name="senha" autocomplete="current-password" required /></label><button>Entrar</button><p class="aviso" role="status"></p></form>
+<div class="abas" role="tablist" hidden><button type="button" role="tab" data-a="leads" aria-selected="true">Leads</button><button type="button" role="tab" data-a="uso" aria-selected="false">Jogadores</button></div>
+<section id="leads" hidden><div class="topo"><span class="total"></span><input class="busca" type="search" placeholder="Buscar por nome, número ou cidade" aria-label="Buscar" /><button class="leve" id="atualizar" type="button">Atualizar</button><button id="baixar" type="button">Baixar planilha CSV</button></div>
 <div class="caixa"><table><thead><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>Idade</th><th>Cidade</th><th>Origem</th></tr></thead><tbody></tbody></table><p class="vazio" hidden></p></div>
 <p class="aviso" role="status" id="recado"></p>
 <details><summary>Trocar senha</summary><form id="trocar"><label>Senha nova (12 caracteres ou mais)<input type="password" name="nova" autocomplete="new-password" minlength="12" required /></label><label>Repita a senha nova<input type="password" name="de_novo" autocomplete="new-password" minlength="12" required /></label><button>Trocar senha</button><p class="aviso" role="status"></p></form></details></section>
+<section id="uso" hidden><p class="aviso" role="status" id="recado-uso"></p><div id="cheio" hidden>
+<dl class="numeros"></dl><div class="quadros"></div>
+<h2>Cada jogador</h2><p class="nota">Código anônimo, sem ligação com os leads nem com o placar. Visual, lugar e hora são da última sessão.</p>
+<div class="caixa"><table id="jogadores"><thead><tr><th>Jogador</th><th>Última vez</th><th>Sequência</th><th>Maior</th><th>Sessões</th><th>Por sessão</th><th>Total</th><th>Volta após</th><th>Visual</th><th>Imagem</th><th>Parou em</th></tr></thead><tbody></tbody></table></div></div></section>
 </main>
 <script>
 'use strict';
-const BANCO='https://vpgfhkfgsuprhykfnrwo.supabase.co/rest/v1/rpc/idle_road_leads_painel',CHAVE='sb_publishable_zxzQdz4PstsPiMGP5DCI4w_G3HCEgXe';
+const BANCO='https://vpgfhkfgsuprhykfnrwo.supabase.co/rest/v1/rpc/',CHAVE='sb_publishable_zxzQdz4PstsPiMGP5DCI4w_G3HCEgXe';
 const $=s=>document.querySelector(s);let senha='',leads=[];
 const MOTIVO={senha:'Senha incorreta.',limite:'Muitas tentativas. Espere 15 minutos.',curta:'A senha nova precisa ter 12 caracteres ou mais.'};
-async function pedir(s,nova){try{const r=await fetch(BANCO,{method:'POST',headers:{apikey:CHAVE,'Content-Type':'application/json'},body:JSON.stringify(nova?{p_senha:s,p_nova:nova}:{p_senha:s})});if(!r.ok)throw 0;const d=await r.json();return d.ok?d:{erro:MOTIVO[d.motivo]||'Não foi possível acessar o painel.'}}catch{return{erro:'A conexão falhou. Tente de novo.'}}}
+async function pedir(s,nova,funcao='idle_road_leads_painel'){try{const r=await fetch(BANCO+funcao,{method:'POST',headers:{apikey:CHAVE,'Content-Type':'application/json'},body:JSON.stringify(nova?{p_senha:s,p_nova:nova}:{p_senha:s})});if(!r.ok)throw 0;const d=await r.json();return d.ok?d:{erro:MOTIVO[d.motivo]||'Não foi possível acessar o painel.'}}catch{return{erro:'A conexão falhou. Tente de novo.'}}}
 const data=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
 const zap=w=>{const m=/^55(\d{2})(\d{4,5})(\d{4})$/.exec(w);return m?`(${m[1]}) ${m[2]}-${m[3]}`:'+'+w};
 const semAcento=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function desenhar(){
   const b=semAcento($('.busca').value.trim()),n=b.replace(/\D/g,''),l=leads.filter(x=>!b||semAcento(`${x.nome} ${x.cidade} ${x.origem} ${x.idade}`).includes(b)||(n.length>2&&x.whatsapp.includes(n)));
   $('.total').textContent=`${leads.length} ${leads.length===1?'cadastro':'cadastros'}`;
-  $('tbody').replaceChildren(...l.map(x=>{const tr=document.createElement('tr');for(const v of [data(x.criado_em),x.nome,null,x.idade,x.cidade,x.origem]){const td=document.createElement('td');if(v===null){const a=document.createElement('a');a.href=`https://wa.me/${x.whatsapp}`;a.target='_blank';a.rel='noopener noreferrer';a.textContent=zap(x.whatsapp);td.append(a)}else td.textContent=v;tr.append(td)}return tr}));
+  $('#leads tbody').replaceChildren(...l.map(x=>{const tr=document.createElement('tr');for(const v of [data(x.criado_em),x.nome,null,x.idade,x.cidade,x.origem]){const td=document.createElement('td');if(v===null){const a=document.createElement('a');a.href=`https://wa.me/${x.whatsapp}`;a.target='_blank';a.rel='noopener noreferrer';a.textContent=zap(x.whatsapp);td.append(a)}else td.textContent=v;tr.append(td)}return tr}));
   $('.vazio').hidden=!!l.length;$('.vazio').textContent=leads.length?'Nenhum cadastro com essa busca.':'Ninguém entrou na lista ainda.';$('#baixar').disabled=!leads.length;
 }
 async function comBotao(f,g){const b=f.querySelector('button');b.disabled=true;await g(f.querySelector('.aviso'));b.disabled=false}
-$('#entrar').onsubmit=e=>{e.preventDefault();const f=e.target;comBotao(f,async a=>{a.textContent='';const r=await pedir(f.senha.value);if(r.erro)return void(a.textContent=r.erro);senha=f.senha.value;f.reset();leads=r.leads;f.hidden=true;$('section').hidden=false;desenhar()})};
+$('#entrar').onsubmit=e=>{e.preventDefault();const f=e.target;comBotao(f,async a=>{a.textContent='';const r=await pedir(f.senha.value);if(r.erro)return void(a.textContent=r.erro);senha=f.senha.value;f.reset();leads=r.leads;f.hidden=true;$('.abas').hidden=$('#leads').hidden=false;desenhar()})};
 $('#trocar').onsubmit=e=>{e.preventDefault();const f=e.target;comBotao(f,async a=>{if(f.nova.value!==f.de_novo.value)return void(a.textContent='As duas senhas novas estão diferentes.');const r=await pedir(senha,f.nova.value);if(r.erro)return void(a.textContent=r.erro);senha=f.nova.value;f.reset();a.textContent='Senha trocada.'})};
 $('.busca').oninput=desenhar;
 $('#atualizar').onclick=async()=>{const r=await pedir(senha);$('#recado').textContent=r.erro||'';if(!r.erro){leads=r.leads;desenhar()}};
@@ -54,4 +65,39 @@ $('#baixar').onclick=()=>{
   const c=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return `"${v.replace(/"/g,'""')}"`};
   const t='\ufeff'+[['Data','Nome','WhatsApp','Idade','Cidade','Origem'],...leads.map(x=>[data(x.criado_em),x.nome,zap(x.whatsapp),x.idade,x.cidade,x.origem])].map(l=>l.map(c).join(';')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=`idle-road-leads-${new Date().toLocaleDateString('sv-SE')}.csv`;a.click();URL.revokeObjectURL(a.href)};
+
+/* Jogadores */
+const VISUAL={evolucao:'Evolução',retro:'Retrô 3D',pixel:'Pixel','retro-aparelho':'Retrô 3D, por limite do aparelho'},LUGAR={prologo:'Prólogo',rodovia:'Rodovia',praia:'Praia',serra:'Serra'};
+const HORAS=[['Madrugada, 0h às 6h',0,6],['Manhã, 6h às 12h',6,12],['Tarde, 12h às 18h',12,18],['Noite, 18h às 24h',18,24]];
+const dura=s=>s==null?'–':s<60?`${Math.round(s)} s`:s<3600?`${Math.round(s/60)} min`:s<172800?`${(s/3600).toLocaleString('pt-BR',{maximumFractionDigits:1})} h`:`${(s/86400).toLocaleString('pt-BR',{maximumFractionDigits:1})} dias`;
+const meio=l=>{if(!l.length)return null;l=[...l].sort((a,b)=>a-b);const m=l.length>>1;return l.length%2?l[m]:(l[m-1]+l[m])/2};
+const plural=(n,a,b)=>`${n} ${n===1?a:b}`;
+const el=(t,x,...f)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;e.append(...f);return e};
+const relogio=h=>`${Math.floor(h)}h${String(Math.floor(h%1*60)).padStart(2,'0')}`;
+function quadro(titulo,nota,linhas){
+  const t=linhas.reduce((s,l)=>s+l[1],0),m=Math.max(1,...linhas.map(l=>l[1])),q=el('div',null,el('h2',titulo));
+  const p=el('p',t?nota:'Ainda sem dados.');p.className='nota';q.append(p);
+  if(t)for(const [nome,n] of linhas){const i=el('i');i.style.width=`${n/m*100}%`;if(!n)i.style.visibility='hidden';const l=el('div',null,el('span',nome),el('div',null,i),el('b',`${n} (${Math.round(n/t*100)}%)`));l.className='linha';q.append(l)}
+  return q}
+const faixas=(lista,cortes)=>cortes.map(([nome,de,ate])=>[nome,lista.filter(v=>v>=de&&v<ate).length]);
+function desenharUso({sessoes:S,jogadores:J}){
+  $('#cheio').hidden=!J.length;if(!J.length)return void($('#recado-uso').textContent='Nenhuma sessão registrada ainda. Os dados chegam quando alguém joga a versão 0.5.3 ou mais nova.');
+  const fim=S.filter(s=>s.encerrada),espera=S.filter(s=>s.espera!=null).map(s=>s.espera),hoje=J.filter(j=>new Date(j.ultima).toDateString()===new Date().toDateString()).length,voltou=J.filter(j=>j.sessoes>1).length;
+  $('.numeros').replaceChildren(...[['Jogadores',J.length],['Jogaram hoje',hoje],['Sessão típica',dura(meio(fim.map(s=>s.segundos)))],['Voltam depois de',dura(meio(espera))],['Voltaram ao menos uma vez',`${Math.round(voltou/J.length*100)}%`],['Maior sequência',plural(Math.max(...J.map(j=>j.maior)),'dia','dias')]].map(([a,b])=>el('div',null,el('dt',a),el('dd',b))));
+  const conta=(l,k,nomes)=>{const m={};for(const x of l)m[x[k]]=(m[x[k]]||0)+1;return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([c,n])=>[nomes[c]||c,n])};
+  const h=3600,d=86400,pares={};for(const s of fim){const f=HORAS.find(x=>s.hora>=x[1]&&s.hora<x[2]);if(!f||s.lugar==='prologo')continue;const c=`${LUGAR[s.lugar]||s.lugar}, ${f[0].split(',')[0].toLowerCase()}`;pares[c]=(pares[c]||0)+1}
+  $('.quadros').replaceChildren(
+    quadro('Visual em uso','Jogadores, pelo visual da última sessão',conta(J,'visual',VISUAL)),
+    quadro('Duração da sessão','Só o tempo com o jogo na tela',faixas(fim.map(s=>s.segundos),[['Até 1 min',0,60],['1 a 5 min',60,300],['5 a 15 min',300,900],['15 a 30 min',900,1800],['Mais de 30 min',1800,1/0]])),
+    quadro('Tempo até voltar','Entre o fim de uma sessão e a próxima',faixas(espera,[['Até 1 h',0,h],['1 a 6 h',h,6*h],['6 a 24 h',6*h,d],['1 a 2 dias',d,2*d],['Mais de 2 dias',2*d,1/0]])),
+    quadro('Onde param de jogar','Lugar do jogo no fim da sessão',conta(fim,'lugar',LUGAR)),
+    quadro('Hora do jogo ao parar','O relógio de dentro do jogo',faixas(fim.map(s=>s.hora),HORAS)),
+    quadro('Hora real ao parar','No relógio de quem consulta o painel',faixas(fim.map(s=>new Date(s.fim).getHours()),HORAS)),
+    quadro('Cenas em que mais param','Lugar e hora do jogo juntos',Object.entries(pares).sort((a,b)=>b[1]-a[1]).slice(0,6)));
+  $('#jogadores tbody').replaceChildren(...J.map(j=>el('tr',null,...[j.codigo,data(j.ultima),plural(j.atual,'dia','dias'),plural(j.maior,'dia','dias'),j.sessoes,dura(j.duracao),dura(j.total),dura(j.espera),VISUAL[j.visual]||j.visual,`${j.imagem} de 6`,j.lugar==='prologo'?'Prólogo':`${LUGAR[j.lugar]||j.lugar}, ${relogio(j.hora)}`].map(v=>el('td',v)))));
+}
+for(const b of document.querySelectorAll('.abas button'))b.onclick=async()=>{
+  for(const x of document.querySelectorAll('.abas button'))x.ariaSelected=String(x===b);
+  $('#leads').hidden=b.dataset.a!=='leads';$('#uso').hidden=b.dataset.a!=='uso';if(b.dataset.a!=='uso')return;
+  $('#recado-uso').textContent='Buscando…';const r=await pedir(senha,null,'idle_road_uso_painel');$('#recado-uso').textContent=r.erro||'';if(!r.erro)desenharUso(r)};
 </script></body></html>
